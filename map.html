@@ -404,4 +404,75 @@
         currentX = e.clientX - startX;
         const rotate = currentX * 0.05;
         card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
-        const ratio
+        const ratio = Math.min(Math.abs(currentX) / 90, 1);
+        likeStamp.style.opacity = currentX > 0 ? ratio : 0;
+        nopeStamp.style.opacity = currentX < 0 ? ratio : 0;
+      });
+
+      card.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (currentX > 85) {
+          animateSwipe(true);
+        } else if (currentX < -85) {
+          animateSwipe(false);
+        } else {
+          card.style.transition = "transform 0.2s ease";
+          card.style.transform = "translateX(0) rotate(0)";
+          likeStamp.style.opacity = 0;
+          nopeStamp.style.opacity = 0;
+        }
+        currentX = 0;
+      });
+    }
+
+    function animateSwipe(isLike) {
+      if (!activeCard) return;
+      const card = activeCard;
+      activeCard = null;
+      card.querySelector(isLike ? ".stamp-like" : ".stamp-nope").style.opacity = 1;
+      card.style.transition = "transform 0.25s ease, opacity 0.25s ease";
+      card.style.transform = `translateX(${isLike ? 420 : -420}px) rotate(${isLike ? 18 : -18}deg)`;
+      card.style.opacity = "0";
+      if (isLike) liked.push(places[idx]);
+      idx++;
+      setTimeout(renderCard, 220);
+    }
+
+    function buildItinerary() {
+      document.getElementById("step-swipe").classList.add("hidden");
+      document.getElementById("step-plan").classList.remove("hidden");
+
+      const chosen = liked.length > 0 ? liked : places.slice(0, 4);
+      chosen.sort((a, b) => a.order - b.order);
+
+      const totalCost = chosen.reduce((sum, item) => sum + item.cost, 0);
+      const localCount = chosen.filter(i => i.community).length;
+      const transport = document.getElementById("transport").value;
+
+      document.getElementById("plan-summary").textContent =
+        `${chosen.length} stops · ~${totalCost} AED · ${localCount} local businesses supported (${transport})`;
+
+      const list = document.getElementById("itinerary-list");
+      list.innerHTML = chosen.map((s, i) => {
+        const msg = encodeURIComponent(`Hi ${s.name}, I planned my Al Dhafra visit via Dhafra Match and would love to visit!`);
+        return `
+          <div class="stop">
+            <div class="stop-time">STOP ${i + 1} · ${s.bestTime} · ${s.area}</div>
+            <h3>${s.name}</h3>
+            <p>${s.desc}</p>
+            <a class="wa-link" href="https://wa.me/${s.phone}?text=${msg}" target="_blank">
+              Message Vendor on WhatsApp →
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function sharePlan() {
+      navigator.clipboard?.writeText(window.location.href);
+      alert("Itinerary link copied!");
+    }
+  </script>
+</body>
+</html>
