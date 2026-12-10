@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Dhafra Match — Swipe Your Al Dhafra Trip</title>
   <style>
     :root {
@@ -11,10 +11,10 @@
       --card: #ffffff;
       --ink: #1f2622;
       --muted: #5c6660;
-      --primary: #3b5e4d;      /* Muted oasis sage */
+      --primary: #3b5e4d;
       --primary-soft: #e3ebe6;
-      --secondary: #4a5d6e;    /* Muted coastal slate */
-      --danger: #9e4747;       /* Muted terracotta-rose */
+      --secondary: #4a5d6e;
+      --danger: #9e4747;
       --border: #d5dcd7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,6 +26,7 @@
       display: flex;
       justify-content: center;
       padding: 12px;
+      overflow-x: hidden;
     }
     .app {
       width: 100%;
@@ -88,7 +89,6 @@
       cursor: pointer;
       background: var(--card);
       color: var(--muted);
-      transition: all 0.12s ease;
     }
     .chip.active {
       background: var(--primary);
@@ -106,31 +106,69 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    .btn:hover { opacity: 0.94; }
     .btn-slate { background: var(--secondary); margin-top: 8px; }
+    .deck-stage {
+      position: relative;
+      height: 255px;
+      width: 100%;
+      touch-action: pan-y;
+    }
     .swipe-card {
+      position: absolute;
+      inset: 0;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px;
       background: var(--card);
-      min-height: 230px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 3px 10px rgba(31, 38, 34, 0.05);
+      will-change: transform;
+    }
+    .swipe-card:active { cursor: grabbing; }
+    .stamp {
+      position: absolute;
+      top: 14px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      border: 2px solid;
+    }
+    .stamp-like {
+      left: 14px;
+      color: var(--primary);
+      border-color: var(--primary);
+      background: rgba(255,255,255,0.92);
+      transform: rotate(-8deg);
+    }
+    .stamp-nope {
+      right: 14px;
+      color: var(--danger);
+      border-color: var(--danger);
+      background: rgba(255,255,255,0.92);
+      transform: rotate(8deg);
     }
     .tag-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 600; }
     .cat-tag { color: var(--secondary); text-transform: uppercase; letter-spacing: 0.03em; }
     .local-tag { color: var(--primary); background: var(--primary-soft); padding: 2px 7px; border-radius: 5px; }
     .swipe-card h2 { font-size: 1.12rem; margin: 8px 0 4px; color: var(--ink); }
     .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-    .desc { font-size: 0.86rem; line-height: 1.42; color: #343d38; margin-bottom: 10px; }
+    .desc { font-size: 0.86rem; line-height: 1.42; color: #343d38; }
     .hint-bar {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       background: var(--bg);
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
+      text-align: center;
     }
     .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .btn-pass {
@@ -161,7 +199,6 @@
       color: var(--primary);
       text-decoration: none;
     }
-    .wa-link:hover { text-decoration: underline; }
     .hidden { display: none; }
   </style>
 </head>
@@ -170,7 +207,7 @@
     <header>
       <div>
         <h1>Dhafra Match</h1>
-        <p>Curated local experiences across Al Dhafra</p>
+        <p>Swipe local experiences across Al Dhafra</p>
       </div>
       <span class="pill-badge">Al Dhafra</span>
     </header>
@@ -179,10 +216,10 @@
     <div id="step-prefs" class="panel">
       <label>Interests</label>
       <div class="chips" id="interest-chips">
-        <span class="chip active" data-val="Culture & Heritage">Culture & Heritage</span>
-        <span class="chip active" data-val="Nature & Dunes">Nature & Dunes</span>
-        <span class="chip active" data-val="Local Farms & Food">Local Farms & Food</span>
-        <span class="chip" data-val="Coast & Sea">Coast & Sea</span>
+        <span class="chip active">Culture & Heritage</span>
+        <span class="chip active">Nature & Dunes</span>
+        <span class="chip active">Local Farms & Food</span>
+        <span class="chip">Coast & Sea</span>
       </div>
 
       <label>Trip Duration</label>
@@ -206,7 +243,7 @@
         <option value="guided">Local Youth Driver / Guide</option>
       </select>
 
-      <button class="btn" onclick="startSwiping()">Browse & Swipe Places →</button>
+      <button class="btn" onclick="startSwiping()">Start Swiping Places →</button>
     </div>
 
     <!-- STEP 2: SWIPE DECK -->
@@ -215,10 +252,10 @@
         <span id="progress-text">Card 1 of 6</span>
         <span>Saved: <b id="liked-count" style="color:var(--primary)">0</b></span>
       </div>
-      <div id="card-container" class="swipe-card"></div>
+      <div class="deck-stage" id="deck-stage"></div>
       <div class="controls">
-        <button class="btn btn-pass" onclick="swipe(false)">Skip</button>
-        <button class="btn btn-like" onclick="swipe(true)">Add to Trip</button>
+        <button class="btn btn-pass" onclick="animateSwipe(false)">← Skip</button>
+        <button class="btn btn-like" onclick="animateSwipe(true)">Add to Trip →</button>
       </div>
       <button class="btn btn-slate" onclick="buildItinerary()">Generate AI Visit Plan</button>
     </div>
@@ -303,9 +340,9 @@
       }
     ];
 
-    let deck = [...places];
     let idx = 0;
     let liked = [];
+    let activeCard = null;
 
     document.querySelectorAll("#interest-chips .chip").forEach(c => {
       c.onclick = () => c.classList.toggle("active");
@@ -318,14 +355,22 @@
     }
 
     function renderCard() {
-      if (idx >= deck.length) {
+      const stage = document.getElementById("deck-stage");
+      stage.innerHTML = "";
+      if (idx >= places.length) {
         buildItinerary();
         return;
       }
-      const p = deck[idx];
-      document.getElementById("progress-text").textContent = `Card ${idx + 1} of ${deck.length}`;
+
+      document.getElementById("progress-text").textContent = `Card ${idx + 1} of ${places.length}`;
       document.getElementById("liked-count").textContent = liked.length;
-      document.getElementById("card-container").innerHTML = `
+
+      const p = places[idx];
+      const card = document.createElement("div");
+      card.className = "swipe-card";
+      card.innerHTML = `
+        <div class="stamp stamp-like">ADD</div>
+        <div class="stamp stamp-nope">SKIP</div>
         <div>
           <div class="tag-row">
             <span class="cat-tag">${p.category}</span>
@@ -335,52 +380,28 @@
           <div class="meta">${p.area} · ${p.bestTime} · ~${p.cost} AED</div>
           <p class="desc">${p.desc}</p>
         </div>
-        <div class="hint-bar">
-          Add to include in proximity & time-of-day route optimization
-        </div>
+        <div class="hint-bar">Drag card right to add, or left to skip</div>
       `;
+      stage.appendChild(card);
+      activeCard = card;
+      attachSwipePhysics(card);
     }
 
-    function swipe(isLike) {
-      if (isLike) liked.push(deck[idx]);
-      idx++;
-      renderCard();
-    }
+    function attachSwipePhysics(card) {
+      let startX = 0, currentX = 0, dragging = false;
+      const likeStamp = card.querySelector(".stamp-like");
+      const nopeStamp = card.querySelector(".stamp-nope");
 
-    function buildItinerary() {
-      document.getElementById("step-swipe").classList.add("hidden");
-      document.getElementById("step-plan").classList.remove("hidden");
+      card.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        card.style.transition = "none";
+        card.setPointerCapture(e.pointerId);
+      });
 
-      const chosen = liked.length > 0 ? liked : places.slice(0, 4);
-      chosen.sort((a, b) => a.order - b.order);
-
-      const totalCost = chosen.reduce((sum, item) => sum + item.cost, 0);
-      const localCount = chosen.filter(i => i.community).length;
-      const transport = document.getElementById("transport").value;
-
-      document.getElementById("plan-summary").textContent =
-        `${chosen.length} stops · ~${totalCost} AED · ${localCount} local businesses supported (${transport})`;
-
-      const list = document.getElementById("itinerary-list");
-      list.innerHTML = chosen.map((s, i) => {
-        const msg = encodeURIComponent(`Hi ${s.name}, I planned my Al Dhafra visit via Dhafra Match and would love to visit!`);
-        return `
-          <div class="stop">
-            <div class="stop-time">STOP ${i + 1} · ${s.bestTime} · ${s.area}</div>
-            <h3>${s.name}</h3>
-            <p>${s.desc}</p>
-            <a class="wa-link" href="https://wa.me/${s.phone}?text=${msg}" target="_blank">
-              Message Vendor on WhatsApp →
-            </a>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function sharePlan() {
-      navigator.clipboard?.writeText(window.location.href);
-      alert("Itinerary link copied!");
-    }
-  </script>
-</body>
-</html>
+      card.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        currentX = e.clientX - startX;
+        const rotate = currentX * 0.05;
+        card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+        const ratio
