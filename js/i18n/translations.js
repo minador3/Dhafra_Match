@@ -1,10 +1,10 @@
 /**
- * Bilingual EN / AR UI strings for Dhafra Match.
+ * Bilingual EN / AR UI strings for Dhafra Roots.
  */
 
 export const STRINGS = {
   en: {
-    brand: "Dhafra Match",
+    brand: "Dhafra Roots",
     navDiscover: "Discover",
     navCalendar: "Calendar",
     navSaved: "Saved",
@@ -74,7 +74,7 @@ export const STRINGS = {
     resetDemo: "Reset Demo"
   },
   ar: {
-    brand: "ظفرة ماتش",
+    brand: "جذور الظفرة",
     navDiscover: "اكتشف",
     navCalendar: "التقويم",
     navSaved: "المحفوظات",

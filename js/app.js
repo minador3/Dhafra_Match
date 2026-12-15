@@ -1,5 +1,5 @@
 /**
- * Composition root for Dhafra Match.
+ * Composition root for Dhafra Roots.
  * Wires Serene Desert Weaving UI, EN/AR switching, ?merchant=<id> deep-links,
  * and the 3 uncoupled views: Discover, Calendar, and Saved.
  */

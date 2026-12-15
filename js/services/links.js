@@ -20,11 +20,11 @@ export function buildWhatsAppUrl(merchant, { mode = "visit", lang = "en" } = {})
   const text =
     mode === "reorder"
       ? lang === "ar"
-        ? `مرحباً ${name}، زرتكم سابقاً وأرغب في إعادة طلب منتجاتكم الموسمية مع التوصيل داخل الإمارات عبر ظفرة ماتش.`
-        : `Hello ${name}, I visited Al Dhafra and would like to reorder your products for UAE delivery via Dhafra Match.`
+        ? `مرحباً ${name}، زرتكم سابقاً وأرغب في إعادة طلب منتجاتكم الموسمية مع التوصيل داخل الإمارات عبر جذور الظفرة.`
+        : `Hello ${name}, I visited Al Dhafra and would like to reorder your products for UAE delivery via Dhafra Roots.`
       : lang === "ar"
-        ? `مرحباً ${name}، تعرفت عليكم عبر رمز QR في ظفرة ماتش وأرغب بالاستفسار عن منتجاتكم وزيارتكم.`
-        : `Hello ${name}, I found your stand on Dhafra Match and would like to ask about your products or visiting.`;
+        ? `مرحباً ${name}، تعرفت عليكم عبر جذور الظفرة وأرغب بالاستفسار عن منتجاتكم وزيارتكم.`
+        : `Hello ${name}, I found you on Dhafra Roots and would like to ask about your products or visiting.`;
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
@@ -35,8 +35,8 @@ export function buildEventWhatsAppUrl(event, reservation, lang = "en") {
   const title = lang === "ar" ? (event.titleAr || event.title) : event.title;
   const text =
     lang === "ar"
-      ? `مرحباً، حجزت ${reservation.guests} مقاعد في "${title}" بتاريخ ${event.date} باسم ${reservation.name} عبر ظفرة ماتش.`
-      : `Hello, I reserved ${reservation.guests} spot(s) for "${title}" on ${event.date} under ${reservation.name} via Dhafra Match.`;
+      ? `مرحباً، حجزت ${reservation.guests} مقاعد في "${title}" بتاريخ ${event.date} باسم ${reservation.name} عبر جذور الظفرة.`
+      : `Hello, I reserved ${reservation.guests} spot(s) for "${title}" on ${event.date} under ${reservation.name} via Dhafra Roots.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 

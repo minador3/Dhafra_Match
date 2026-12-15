@@ -1,4 +1,4 @@
-# Dhafra Match
+# Dhafra Roots
 
 A modular, mobile-first web application that connects visitors directly with Al Dhafra farms, beekeepers, artisans, and family kitchens during their visit and keeps repeat orders going afterward via WhatsApp and seasonal harvest alerts.
 
