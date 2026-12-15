@@ -1,7 +1,7 @@
 /**
  * Composition root for Dhafra Roots.
  * Wires Serene Desert Weaving UI, EN/AR switching, ?merchant=<id> deep-links,
- * and the 3 uncoupled views: Discover, Calendar, and Saved.
+ * Visitor Mode (Discover, Calendar, Saved), and Merchant Operations Console.
  */
 
 import { MERCHANTS } from "./data/merchants.js";
@@ -13,16 +13,20 @@ import { mountMerchantPage } from "./components/merchantPage.js";
 import { mountDiscoverView } from "./views/discoverView.js";
 import { mountCalendarView } from "./views/calendarView.js";
 import { mountSavedView } from "./views/savedView.js";
+import { mountMerchantPortalView } from "./views/merchantPortalView.js";
 
 const store = createStore(MERCHANTS, EVENTS);
 
 const viewElements = {
   discover: document.getElementById("view-discover"),
   calendar: document.getElementById("view-calendar"),
-  saved: document.getElementById("view-saved")
+  saved: document.getElementById("view-saved"),
+  merchant: document.getElementById("view-merchant")
 };
 
 const allTabButtons = Array.from(document.querySelectorAll("[data-tab]"));
+const desktopNav = document.querySelector(".desktop-nav");
+const mobileBottomNav = document.querySelector(".bottom-nav");
 const navSavedCount = document.getElementById("nav-saved-count");
 const desktopSavedCount = document.getElementById("desktop-saved-count");
 const headerSavedSummary = document.getElementById("header-saved-summary");
@@ -31,6 +35,7 @@ const merchantModalSlot = document.getElementById("merchant-modal-slot");
 const dayModalSlot = document.getElementById("day-modal-slot");
 const reserveModalSlot = document.getElementById("reserve-modal-slot");
 const toastRegion = document.getElementById("toast-region");
+const portalToggleBtn = document.getElementById("portal-toggle-btn");
 const langToggleBtn = document.getElementById("lang-toggle-btn");
 const brandResetLink = document.querySelector("[data-nav-reset]");
 const headerSaduStrip = document.getElementById("header-sadu-strip");
@@ -58,6 +63,7 @@ function renderStaticWeaving() {
 
 function syncChrome(state) {
   const lang = state.lang;
+  const isMerchant = state.portalMode === "merchant";
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
@@ -70,12 +76,25 @@ function syncChrome(state) {
     langToggleBtn.textContent = lang === "en" ? "عربي" : "EN";
   }
 
+  if (portalToggleBtn) {
+    portalToggleBtn.textContent = isMerchant ? tr(lang, "visitorViewBtn") : tr(lang, "merchantPortalBtn");
+    portalToggleBtn.setAttribute("aria-pressed", isMerchant ? "true" : "false");
+  }
+
+  if (desktopNav) desktopNav.hidden = isMerchant;
+  if (mobileBottomNav) mobileBottomNav.hidden = isMerchant;
+
   Object.entries(viewElements).forEach(([key, section]) => {
-    if (section) section.hidden = state.activeTab !== key;
+    if (!section) return;
+    if (key === "merchant") {
+      section.hidden = !isMerchant;
+    } else {
+      section.hidden = isMerchant || state.activeTab !== key;
+    }
   });
 
   allTabButtons.forEach((btn) => {
-    btn.setAttribute("aria-selected", btn.dataset.tab === state.activeTab ? "true" : "false");
+    btn.setAttribute("aria-selected", !isMerchant && btn.dataset.tab === state.activeTab ? "true" : "false");
   });
 
   const totalBadge = state.savedIds.length + state.reservations.length;
@@ -86,8 +105,11 @@ function syncChrome(state) {
   });
 
   if (headerSavedSummary) {
-    headerSavedSummary.textContent =
-      totalBadge > 0
+    headerSavedSummary.textContent = isMerchant
+      ? lang === "ar"
+        ? "وضع التاجر"
+        : "Merchant mode"
+      : totalBadge > 0
         ? lang === "ar"
           ? `${totalBadge} محفوظات`
           : `${totalBadge} saved`
@@ -101,10 +123,12 @@ allTabButtons.forEach((btn) => {
   btn.addEventListener("click", () => store.setActiveTab(btn.dataset.tab));
 });
 
+portalToggleBtn?.addEventListener("click", () => store.togglePortalMode());
 langToggleBtn?.addEventListener("click", () => store.toggleLang());
 
 brandResetLink?.addEventListener("click", (e) => {
   e.preventDefault();
+  store.setPortalMode("visitor");
   store.setCategory("all");
   store.setActiveTab("discover");
 });
@@ -137,6 +161,13 @@ mountSavedView({
   showToast
 });
 
+mountMerchantPortalView({
+  container: viewElements.merchant,
+  merchants: MERCHANTS,
+  store,
+  showToast
+});
+
 mountMerchantPage({
   slot: merchantModalSlot,
   merchants: MERCHANTS,
@@ -157,11 +188,14 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Support direct maker deep-link: ?merchant=ADF-001
+// Support direct maker or merchant portal deep-links
 const params = new URLSearchParams(window.location.search);
 const qrMerchant = params.get("merchant");
 if (qrMerchant) {
   store.openMerchantModal(qrMerchant);
+}
+if (params.get("view") === "merchant") {
+  store.setPortalMode("merchant");
 }
 
 syncChrome(store.getState());

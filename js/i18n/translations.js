@@ -71,7 +71,23 @@ export const STRINGS = {
     impactMerchants: "Saved Makers",
     impactVisits: "Events Reserved",
     impactFee: "Platform Fee",
-    resetDemo: "Reset Demo"
+    resetDemo: "Reset Demo",
+    merchantPortalBtn: "Merchant Portal",
+    visitorViewBtn: "Visitor View",
+    mpHeading: "Operations Console",
+    mpSub: "Manage guest sign-ups, seasonal events, harvest alerts, and your stand QR kit.",
+    mpNavOverview: "Overview",
+    mpNavSignups: "Guest Sign-Ups",
+    mpNavEvents: "Events & Spots",
+    mpNavAlerts: "Harvest Alerts",
+    mpNavQr: "QR Stand Kit",
+    mpAddActivity: "+ Add Activity",
+    mpConfirmPaid: "Confirm Paid",
+    mpReleaseSpot: "Release Spot",
+    mpConfirmedBadge: "Confirmed ✓",
+    mpHeldBadge: "Held · Direct",
+    mpPublishAlert: "Publish Alert",
+    mpSwitchMaker: "Active Maker Account"
   },
   ar: {
     brand: "جذور الظفرة",
@@ -141,7 +157,23 @@ export const STRINGS = {
     impactMerchants: "تجار محفوظون",
     impactVisits: "فعاليات محجوزة",
     impactFee: "عمولة المنصة",
-    resetDemo: "إعادة ضبط العرض"
+    resetDemo: "إعادة ضبط العرض",
+    merchantPortalBtn: "بوابة التاجر",
+    visitorViewBtn: "عرض الزائر",
+    mpHeading: "لوحة العمليات",
+    mpSub: "إدارة حجوزات الضيوف والفعاليات الموسمية وتنبيهات الحصاد ورمز QR الخاص بك.",
+    mpNavOverview: "نظرة عامة",
+    mpNavSignups: "حجوزات الضيوف",
+    mpNavEvents: "الفعاليات والمقاعد",
+    mpNavAlerts: "تنبيهات الحصاد",
+    mpNavQr: "بطاقة QR",
+    mpAddActivity: "+ إضافة نشاط",
+    mpConfirmPaid: "تأكيد الدفع",
+    mpReleaseSpot: "تحرير المقعد",
+    mpConfirmedBadge: "مؤكد ✓",
+    mpHeldBadge: "محجوز · مباشر",
+    mpPublishAlert: "نشر التنبيه",
+    mpSwitchMaker: "حساب المنتج النشط"
   }
 };
 

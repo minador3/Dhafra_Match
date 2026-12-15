@@ -102,7 +102,7 @@ export function mountMerchantPage({ slot, merchants, events, store, showToast })
     const hasWa = isValidWhatsApp(merchant.whatsapp);
     const waUrl = hasWa ? buildWhatsAppUrl(merchant, { mode: "visit", lang }) : "";
     const standUrl = buildMerchantStandUrl(merchant.id);
-    const hostedEvents = events.filter((e) => e.merchantId === merchant.id);
+    const hostedEvents = (state.events || events).filter((e) => e.merchantId === merchant.id);
 
     const inlinePhoto = (src, alt) => `
       <figure class="sheet-inline-photo">

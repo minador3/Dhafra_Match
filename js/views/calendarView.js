@@ -92,7 +92,7 @@ export function mountCalendarView({ container, daySlot, reserveSlot, events, sto
 
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = `${cfg.year}-${String(cfg.month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const dayEvents = events.filter(
+      const dayEvents = (state.events || events).filter(
         (e) => e.date === iso && (state.calendarFilter === "all" || e.type === state.calendarFilter)
       );
       const isSelected = state.selectedDate === iso;
@@ -138,7 +138,7 @@ export function mountCalendarView({ container, daySlot, reserveSlot, events, sto
     }
 
     const lang = state.lang;
-    const dayEvents = events.filter(
+    const dayEvents = (state.events || events).filter(
       (ev) =>
         ev.date === state.mobileDaySheetDate &&
         (state.calendarFilter === "all" || ev.type === state.calendarFilter)
@@ -171,7 +171,7 @@ export function mountCalendarView({ container, daySlot, reserveSlot, events, sto
       return;
     }
 
-    const ev = events.find((e) => e.id === state.reserveEventId);
+    const ev = (state.events || events).find((e) => e.id === state.reserveEventId);
     if (!ev) {
       reserveSlot.hidden = true;
       reserveSlot.innerHTML = "";
@@ -282,7 +282,7 @@ export function mountCalendarView({ container, daySlot, reserveSlot, events, sto
     const lang = state.lang;
     const monthCfg = MONTHS[state.calendarMonth] || MONTHS["2026-12"];
 
-    const visibleEvents = events.filter((ev) => {
+    const visibleEvents = (state.events || events).filter((ev) => {
       if (state.calendarFilter !== "all" && ev.type !== state.calendarFilter) return false;
       if (state.selectedDate) return ev.date === state.selectedDate;
       return ev.date.startsWith(state.calendarMonth);

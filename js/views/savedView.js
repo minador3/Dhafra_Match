@@ -29,7 +29,7 @@ export function mountSavedView({ container, alertSlot, merchants, events, store,
 
     const lang = state.lang;
     const name = lang === "ar" ? (m.nameAr || m.name) : m.name;
-    const msg = lang === "ar" ? (m.harvestAlertAr || m.harvestAlert) : m.harvestAlert;
+    const msg = state.merchantAlertOverrides?.[m.id] ?? (lang === "ar" ? (m.harvestAlertAr || m.harvestAlert) : m.harvestAlert);
     const waUrl = isValidWhatsApp(m.whatsapp) ? buildWhatsAppUrl(m, { mode: "reorder", lang }) : "";
 
     alertSlot.innerHTML = `
@@ -56,7 +56,7 @@ export function mountSavedView({ container, alertSlot, merchants, events, store,
     const reservedItems = state.reservations
       .map((res) => ({
         res,
-        ev: events.find((e) => e.id === res.eventId)
+        ev: (state.events || events).find((e) => e.id === res.eventId)
       }))
       .filter((item) => Boolean(item.ev));
 
@@ -65,7 +65,7 @@ export function mountSavedView({ container, alertSlot, merchants, events, store,
           .map((m) => {
             const name = lang === "ar" ? (m.nameAr || m.name) : m.name;
             const town = lang === "ar" ? (m.townAr || m.town) : m.town;
-            const alertText = lang === "ar" ? (m.harvestAlertAr || m.harvestAlert) : m.harvestAlert;
+            const alertText = state.merchantAlertOverrides?.[m.id] ?? (lang === "ar" ? (m.harvestAlertAr || m.harvestAlert) : m.harvestAlert);
             const hasWa = isValidWhatsApp(m.whatsapp);
             const waUrl = hasWa ? buildWhatsAppUrl(m, { mode: "reorder", lang }) : "";
             const alertOn = state.alertEnabledIds.includes(m.id);
@@ -111,7 +111,7 @@ export function mountSavedView({ container, alertSlot, merchants, events, store,
             const isPendingDirect = res.paymentStatus === "pending_direct";
             const totalAed = ev.cost > 0 ? res.guests * ev.cost : 0;
             const guestWord = lang === "ar" ? "ضيوف" : res.guests === 1 ? "guest" : "guests";
-            const statusLabel = isPendingDirect ? tr(lang, "pendingPayBadge") : tr(lang, "reservedBadge");
+            const statusLabel = res.paymentStatus === "confirmed_paid" ? tr(lang, "mpConfirmedBadge") : isPendingDirect ? tr(lang, "pendingPayBadge") : tr(lang, "reservedBadge");
             const statusClass = isPendingDirect ? "clay" : "sage";
             const waUrl = isValidWhatsApp(ev.whatsapp) ? buildEventWhatsAppUrl(ev, res, lang) : "";
             return `
