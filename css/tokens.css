@@ -1,0 +1,42 @@
+:root {
+  /* Serene Desert Weaving Palette */
+  --bg-canvas: #F4EFE6;
+  --bg-surface: #FFFCF6;
+  --bg-travertine: #EAE1D2;
+  --bg-travertine-deep: #DDD0BC;
+
+  --ink-primary: #1F2E26;
+  --ink-secondary: #5E5A50;
+  --ink-muted: #7C7568;
+
+  --sage-palm: #4B6B58;
+  --sage-palm-deep: #385243;
+  --sage-soft: rgba(75, 107, 88, 0.12);
+
+  --desert-clay: #B57654;
+  --desert-clay-deep: #945B3D;
+  --clay-soft: rgba(181, 118, 84, 0.14);
+
+  --straw-gold: #C9A875;
+  --straw-soft: rgba(201, 168, 117, 0.22);
+
+  --border-hairline: rgba(31, 46, 38, 0.12);
+  --border-woven: rgba(181, 118, 84, 0.34);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display-ar: "Amiri", "Fraunces", Georgia, serif;
+  --font-body-ar: "IBM Plex Sans Arabic", "DM Sans", -apple-system, sans-serif;
+
+  /* Radii & Elevation */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 10px 28px rgba(31, 46, 38, 0.065);
+  --shadow-sheet: 0 24px 56px rgba(31, 46, 38, 0.18);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-height: 64px;
+}
