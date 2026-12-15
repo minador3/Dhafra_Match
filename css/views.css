@@ -184,6 +184,11 @@
   .mobile-tap-hint {
     display: none;
   }
+
+  .month-panel {
+    position: sticky;
+    top: 84px;
+  }
 }
 
 .events-grid {
@@ -192,9 +197,51 @@
   gap: 16px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 640px) and (max-width: 899px) {
   .events-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .calendar-day-panel .events-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .calendar-day-panel .events-grid .woven-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .calendar-day-panel .events-grid .woven-photo-frame {
+    width: 245px;
+    flex-shrink: 0;
+    padding: 12px 0 12px 12px;
+    display: flex;
+  }
+
+  [dir="rtl"] .calendar-day-panel .events-grid .woven-photo-frame {
+    padding: 12px 12px 12px 0;
+  }
+
+  .calendar-day-panel .events-grid .woven-photo-inner {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 185px;
+  }
+
+  .calendar-day-panel .events-grid .woven-band-trim {
+    display: none;
+  }
+
+  .calendar-day-panel .events-grid .card-body {
+    padding: 16px 18px;
+  }
+
+  .calendar-day-panel .events-grid .card-summary {
+    -webkit-line-clamp: 3;
   }
 }
 
