@@ -231,7 +231,8 @@ export function mountCalendarView({ container, daySlot, reserveSlot, events, sto
           </div>
           ${
             isPaid
-              ? `<div class="total-summary-box"><span>${escapeHtml(tr(lang, "totalLabel"))}</span><span id="res-total-aed">${ev.cost} AED</span></div>`
+              ? `<div class="total-summary-box"><span>${escapeHtml(tr(lang, "totalLabel"))}</span><span id="res-total-aed">${ev.cost} AED</span></div>
+                 <p style="font-size:0.78rem; color:var(--ink-secondary); margin:0;">${escapeHtml(tr(lang, "holdWindowNote"))}</p>`
               : ""
           }
           <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">

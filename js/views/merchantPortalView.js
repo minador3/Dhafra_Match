@@ -1,7 +1,8 @@
 /**
  * Merchant Operations Console (Responsive Option 3):
- * - Desktop (>= 900px): Left sidebar + 4-KPI strip + Guest Sign-Ups table + Events, Harvest Alerts, & QR Stand Kit.
- * - Mobile (< 900px): Horizontal pill nav + 2x2 KPIs + tap-friendly booking cards (zero horizontal scroll).
+ * - Requires Merchant Sign-In so each maker only accesses their own events, sign-ups, alerts, and QR kit.
+ * - Desktop (>= 900px): Left sidebar + 4-KPI strip + Guest Sign-Ups table.
+ * - Mobile (< 900px): Horizontal pill nav + 2x2 KPIs + tap-friendly booking cards.
  */
 
 import { tr } from "../i18n/translations.js";
@@ -18,9 +19,63 @@ function escapeHtml(str) {
 export function mountMerchantPortalView({ container, merchants, store, showToast }) {
   let showAddForm = false;
 
+  function renderLoginView(lang) {
+    const quickDemos = merchants.slice(0, 3);
+    return `
+      <div class="mp-login-wrap">
+        <div class="mp-login-card">
+          <span class="pill-tag clay" style="margin-bottom:10px;">${escapeHtml(tr(lang, "merchantPortalBtn"))}</span>
+          <h1 id="merchant-portal-heading" class="view-heading" style="font-size:1.7rem;">
+            ${lang === "ar" ? "تسجيل دخول التاجر" : "Maker Sign-In"}
+          </h1>
+          <p class="view-subtitle" style="margin-bottom:18px;">
+            ${
+              lang === "ar"
+                ? "سجّل الدخول برمز المتجر لإدارة فعالياتك وحجوزات ضيوفك وبطاقة QR الخاصة بك فقط."
+                : "Sign in with your Maker ID to manage only your own activities, guest sign-ups, harvest alerts, and QR stand kit."
+            }
+          </p>
+
+          <form id="mp-login-form" class="reserve-form">
+            <div class="form-field">
+              <label for="mp-login-id">${lang === "ar" ? "رمز التاجر (مثال: ADF-001)" : "Maker ID (e.g. ADF-001)"}</label>
+              <input id="mp-login-id" type="text" required placeholder="ADF-001" value="ADF-001" />
+            </div>
+            <div class="form-field">
+              <label for="mp-login-pin">${lang === "ar" ? "الرمز السري للعرض التجريبي" : "Demo PIN"}</label>
+              <input id="mp-login-pin" type="password" required value="1234" />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">
+              ${lang === "ar" ? "دخول إلى لوحة التحكم" : "Sign In to My Console"}
+            </button>
+          </form>
+
+          <div class="mp-demo-accounts">
+            <span class="mp-subtext" style="display:block; margin-bottom:8px;">
+              ${lang === "ar" ? "دخول سريع للتجربة:" : "Quick demo sign-in:"}
+            </span>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${quickDemos
+                .map(
+                  (m) => `
+                <button type="button" class="btn-secondary mp-btn-sm" data-action="mp-quick-login" data-merchant-id="${escapeHtml(m.id)}">
+                  ${escapeHtml(m.id)} · ${escapeHtml(lang === "ar" ? m.nameAr || m.name : m.name)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderSignupsSection(state, host, lang) {
     const allEvents = state.events || [];
+    const hostEventIds = new Set(allEvents.filter((e) => e.merchantId === host.id).map((e) => e.id));
     const rows = state.reservations
+      .filter((res) => hostEventIds.has(res.eventId))
       .map((res) => ({
         res,
         ev: allEvents.find((e) => e.id === res.eventId)
@@ -55,13 +110,21 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
           <p class="mp-empty-note">
             ${
               lang === "ar"
-                ? "لا توجد حجوزات بعد. جرّب حجز مقعد من تبويب التقويم في عرض الزائر ليظهر هنا فوراً."
-                : "No guest sign-ups yet. Reserve a spot in the Calendar tab (Visitor View) and it will appear here live."
+                ? "لا توجد حجوزات لفعالياتك بعد. جرّب حجز مقعد لإحدى فعاليات هذا المتجر من التقويم."
+                : "No guest sign-ups for your activities yet. Reserve one of your events in the Calendar tab to see it here."
             }
           </p>
         </div>
       `;
     }
+
+    const lblCode = lang === "ar" ? "الرمز" : "Code";
+    const lblName = lang === "ar" ? "اسم الضيف" : "Guest Name";
+    const lblPhone = lang === "ar" ? "رقم الهاتف" : "Phone";
+    const lblVisitors = lang === "ar" ? "عدد الزوار" : "Visitors";
+    const lblEvent = lang === "ar" ? "الفعالية" : "Event";
+    const lblStatus = lang === "ar" ? "الحالة" : "Status";
+    const lblActions = lang === "ar" ? "الإجراءات" : "Actions";
 
     const bodyRows = filtered
       .map(({ res, ev }) => {
@@ -70,20 +133,20 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
         const badgeClass = isHeld ? "clay" : "sage";
         const statusText = isHeld ? tr(lang, "mpHeldBadge") : tr(lang, "mpConfirmedBadge");
         const total = ev.cost > 0 ? `${res.guests * ev.cost} AED` : tr(lang, "freeEntry");
+        const cleanTel = String(res.phone || "").replace(/[^+\d]/g, "");
 
         return `
           <tr>
-            <td data-label="Code"><strong>${escapeHtml(res.code || "DHF-1001")}</strong></td>
-            <td data-label="Guest">
-              <div>${escapeHtml(res.name)}</div>
-              <span class="mp-subtext">${escapeHtml(res.phone)} · ${res.guests} guest(s)</span>
-            </td>
-            <td data-label="Event">
+            <td data-label="${lblCode}"><strong>${escapeHtml(res.code || "DHF-1001")}</strong></td>
+            <td data-label="${lblName}"><strong>${escapeHtml(res.name)}</strong></td>
+            <td data-label="${lblPhone}"><a class="mp-phone-link" href="tel:${escapeHtml(cleanTel)}">${escapeHtml(res.phone)}</a></td>
+            <td data-label="${lblVisitors}"><span class="pill-tag straw">${res.guests}</span></td>
+            <td data-label="${lblEvent}">
               <div>${escapeHtml(evTitle)}</div>
               <span class="mp-subtext">${escapeHtml(ev.date)} · ${escapeHtml(total)}</span>
             </td>
-            <td data-label="Status"><span class="pill-tag ${badgeClass}">${escapeHtml(statusText)}</span></td>
-            <td data-label="Actions">
+            <td data-label="${lblStatus}"><span class="pill-tag ${badgeClass}">${escapeHtml(statusText)}</span></td>
+            <td data-label="${lblActions}">
               <div class="mp-row-actions">
                 ${
                   isHeld
@@ -104,15 +167,20 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
           <h2>${escapeHtml(tr(lang, "mpNavSignups"))}</h2>
           ${filterBar}
         </div>
+        <p class="mp-subtext" style="margin-bottom:10px;">
+          ${escapeHtml(tr(lang, "holdWindowNote"))}
+        </p>
         <div class="mp-table-wrap">
           <table class="mp-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Guest</th>
-                <th>Event</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>${lblCode}</th>
+                <th>${lblName}</th>
+                <th>${lblPhone}</th>
+                <th>${lblVisitors}</th>
+                <th>${lblEvent}</th>
+                <th>${lblStatus}</th>
+                <th>${lblActions}</th>
               </tr>
             </thead>
             <tbody>${bodyRows}</tbody>
@@ -123,8 +191,7 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
   }
 
   function renderEventsSection(state, host, lang) {
-    const allEvents = state.events || [];
-    const hostEvents = allEvents.filter((e) => e.merchantId === host.id || e.type === "merchant");
+    const hostEvents = (state.events || []).filter((e) => e.merchantId === host.id);
 
     const addFormHtml = showAddForm
       ? `
@@ -166,13 +233,23 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
     const listHtml = hostEvents
       .map((ev) => {
         const evTitle = lang === "ar" ? (ev.titleAr || ev.title) : ev.title;
-        const booked = state.reservations.find((r) => r.eventId === ev.id)?.guests || 0;
+        const evReservations = state.reservations.filter((r) => r.eventId === ev.id);
+        const booked = evReservations.reduce((sum, r) => sum + (Number(r.guests) || 0), 0);
         const remaining = Math.max(0, ev.spotsLeft - booked);
+        const visitorWord = lang === "ar" ? "زوار" : "visitors";
+        const guestChips = evReservations
+          .map((r) => {
+            const label = r.guests === 1 && lang !== "ar" ? "visitor" : visitorWord;
+            return `<span class="mp-guest-chip"><strong>${escapeHtml(r.name)}</strong> · ${escapeHtml(r.phone)} · ${r.guests} ${label}</span>`;
+          })
+          .join("");
+        const guestsHtml = evReservations.length ? `<div class="mp-event-guests">${guestChips}</div>` : "";
         return `
           <div class="mp-event-row">
-            <div>
+            <div style="flex:1; min-width:220px;">
               <strong>${escapeHtml(evTitle)}</strong>
-              <div class="mp-subtext">${escapeHtml(ev.date)} · ${escapeHtml(lang === "ar" ? ev.timeAr : ev.time)} · ${escapeHtml(ev.organizer)}</div>
+              <div class="mp-subtext">${escapeHtml(ev.date)} · ${escapeHtml(lang === "ar" ? ev.timeAr : ev.time)}</div>
+              ${guestsHtml}
             </div>
             <div class="mp-row-actions">
               <span class="pill-tag straw">${remaining}/${ev.capacity} left</span>
@@ -188,10 +265,9 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
       <div class="mp-panel">
         <div class="mp-panel-head">
           <h2>${escapeHtml(tr(lang, "mpNavEvents"))}</h2>
-          <button type="button" class="btn-clay mp-btn-sm" data-action="mp-toggle-add">${escapeHtml(tr(lang, "mpAddActivity"))}</button>
         </div>
         ${addFormHtml}
-        <div class="mp-event-list">${listHtml || `<p class="mp-empty-note">No merchant activities listed yet.</p>`}</div>
+        <div class="mp-event-list">${listHtml || `<p class="mp-empty-note">You haven't added any activities yet. Click "+ Add Activity" above to publish one.</p>`}</div>
       </div>
     `;
   }
@@ -246,14 +322,36 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
 
   function render(state) {
     const lang = state.lang;
-    const host = merchants.find((m) => m.id === state.activeHostMerchantId) || merchants[0];
-    const allEvents = state.events || [];
-    const totalSpotsLeft = allEvents.reduce((acc, ev) => {
-      const booked = state.reservations.find((r) => r.eventId === ev.id)?.guests || 0;
+
+    if (!state.loggedInMerchantId) {
+      container.innerHTML = renderLoginView(lang);
+      container.querySelector("#mp-login-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idInput = container.querySelector("#mp-login-id")?.value || "";
+        const ok = store.loginMerchant(idInput);
+        if (!ok) {
+          showToast(lang === "ar" ? "رمز التاجر غير موجود" : "Maker ID not found (try ADF-001)");
+        }
+      });
+      return;
+    }
+
+    const host = merchants.find((m) => m.id === state.loggedInMerchantId);
+    if (!host) {
+      store.logoutMerchant();
+      return;
+    }
+
+    const hostEvents = (state.events || []).filter((e) => e.merchantId === host.id);
+    const hostEventIds = new Set(hostEvents.map((e) => e.id));
+    const hostReservations = state.reservations.filter((r) => hostEventIds.has(r.eventId));
+
+    const totalSpotsLeft = hostEvents.reduce((acc, ev) => {
+      const booked = hostReservations.find((r) => r.eventId === ev.id)?.guests || 0;
       return acc + Math.max(0, ev.spotsLeft - booked);
     }, 0);
-    const heldCount = state.reservations.filter((r) => r.paymentStatus === "pending_direct").length;
-    const confirmedCount = state.reservations.length - heldCount;
+    const heldCount = hostReservations.filter((r) => r.paymentStatus === "pending_direct").length;
+    const confirmedCount = hostReservations.length - heldCount;
 
     const navItems = [
       { id: "overview", label: tr(lang, "mpNavOverview") },
@@ -262,15 +360,6 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
       { id: "alerts", label: tr(lang, "mpNavAlerts") },
       { id: "qr", label: tr(lang, "mpNavQr") }
     ];
-
-    const makerOptions = merchants
-      .map(
-        (m) =>
-          `<option value="${escapeHtml(m.id)}" ${m.id === host.id ? "selected" : ""}>${escapeHtml(
-            lang === "ar" ? m.nameAr || m.name : m.name
-          )}</option>`
-      )
-      .join("");
 
     let mainContent = "";
     if (state.merchantSection === "overview") {
@@ -288,12 +377,18 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
       mainContent = renderQrSection(host);
     }
 
+    const hostName = lang === "ar" ? host.nameAr || host.name : host.name;
+    const hostTown = lang === "ar" ? host.townAr || host.town : host.town;
+
     container.innerHTML = `
       <div class="mp-layout">
         <aside class="mp-sidebar" aria-label="Merchant console navigation">
           <div class="mp-host-badge">
-            <label for="mp-maker-select" class="mp-subtext" style="display:block; margin-bottom:4px;">${escapeHtml(tr(lang, "mpSwitchMaker"))}</label>
-            <select id="mp-maker-select" class="mp-maker-select">${makerOptions}</select>
+            <strong style="display:block; font-size:0.95rem;">${escapeHtml(hostName)}</strong>
+            <span class="mp-subtext" style="display:block; margin-bottom:8px;">${escapeHtml(host.id)} · ${escapeHtml(hostTown)}</span>
+            <button type="button" class="btn-secondary mp-btn-sm" style="width:100%; margin-bottom:10px;" data-action="mp-logout">
+              ${lang === "ar" ? "تسجيل الخروج" : "Sign Out"}
+            </button>
           </div>
           <nav class="mp-nav">
             ${navItems
@@ -321,7 +416,7 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
 
           <div class="mp-kpi-grid">
             <div class="impact-metric">
-              <strong>${state.reservations.length}</strong>
+              <strong>${hostReservations.length}</strong>
               <span>${escapeHtml(tr(lang, "mpNavSignups"))}</span>
             </div>
             <div class="impact-metric">
@@ -342,10 +437,6 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
         </div>
       </div>
     `;
-
-    container.querySelector("#mp-maker-select")?.addEventListener("change", (e) => {
-      store.setActiveHostMerchant(e.target.value);
-    });
 
     container.querySelector("#mp-add-event-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -377,6 +468,18 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
   }
 
   container.addEventListener("click", (event) => {
+    const quickLogin = event.target.closest('[data-action="mp-quick-login"]');
+    if (quickLogin) {
+      store.loginMerchant(quickLogin.dataset.merchantId);
+      return;
+    }
+
+    if (event.target.closest('[data-action="mp-logout"]')) {
+      showAddForm = false;
+      store.logoutMerchant();
+      return;
+    }
+
     const navBtn = event.target.closest("[data-mp-section]");
     if (navBtn) {
       store.setMerchantSection(navBtn.dataset.mpSection);
@@ -390,14 +493,8 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
     }
 
     if (event.target.closest('[data-action="mp-quick-add"]')) {
-      showAddForm = true;
-      store.setMerchantSection("events");
-      return;
-    }
-
-    if (event.target.closest('[data-action="mp-toggle-add"]')) {
       showAddForm = !showAddForm;
-      render(store.getState());
+      store.setMerchantSection("events");
       return;
     }
 
@@ -430,10 +527,12 @@ export function mountMerchantPortalView({ container, merchants, store, showToast
 
     if (event.target.closest('[data-action="mp-preview-saved"]')) {
       const st = store.getState();
-      if (!st.savedIds.includes(st.activeHostMerchantId)) {
-        store.toggleSaved(st.activeHostMerchantId);
+      if (st.loggedInMerchantId) {
+        if (!st.savedIds.includes(st.loggedInMerchantId)) {
+          store.toggleSaved(st.loggedInMerchantId);
+        }
+        store.setPreviewAlertMerchant(st.loggedInMerchantId);
       }
-      store.setPreviewAlertMerchant(st.activeHostMerchantId);
       store.setActiveTab("saved");
       return;
     }

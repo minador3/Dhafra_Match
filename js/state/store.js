@@ -5,6 +5,36 @@
 
 const STORAGE_KEY = "dhafra_roots_v4_state";
 
+const DEFAULT_DEMO_RESERVATIONS = [
+  {
+    eventId: "evt-liwa-dates-harvest",
+    code: "DHF-4821",
+    name: "Noura Al Mazrouei",
+    phone: "+971 50 384 9120",
+    guests: 3,
+    paymentStatus: "confirmed_paid",
+    createdAt: "2026-12-14T09:15:00.000Z"
+  },
+  {
+    eventId: "evt-sadu-weaving-circle",
+    code: "DHF-7315",
+    name: "James Carter",
+    phone: "+971 55 819 4402",
+    guests: 2,
+    paymentStatus: "pending_direct",
+    createdAt: "2026-12-14T14:40:00.000Z"
+  },
+  {
+    eventId: "evt-mirfa-mangrove-harbor",
+    code: "DHF-2904",
+    name: "Hind Al Dhaheri",
+    phone: "+971 52 601 7738",
+    guests: 4,
+    paymentStatus: "confirmed_paid",
+    createdAt: "2026-12-15T11:20:00.000Z"
+  }
+];
+
 function loadPersisted() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("dhafra_match_v3_state");
@@ -27,7 +57,8 @@ function savePersisted(state) {
         customEvents: state.customEvents,
         removedEventIds: state.removedEventIds,
         merchantAlertOverrides: state.merchantAlertOverrides,
-        activeHostMerchantId: state.activeHostMerchantId
+        loggedInMerchantId: state.loggedInMerchantId,
+        demoReservationsSeeded: true
       })
     );
   } catch {
@@ -42,10 +73,10 @@ export function createStore(merchants, baseEvents) {
     lang: persisted?.lang === "ar" ? "ar" : "en",
     portalMode: "visitor",
     merchantSection: "overview",
-    activeHostMerchantId:
-      typeof persisted?.activeHostMerchantId === "string" && merchants.some((m) => m.id === persisted.activeHostMerchantId)
-        ? persisted.activeHostMerchantId
-        : merchants[0]?.id || "ADF-001",
+    loggedInMerchantId:
+      typeof persisted?.loggedInMerchantId === "string" && merchants.some((m) => m.id === persisted.loggedInMerchantId)
+        ? persisted.loggedInMerchantId
+        : null,
     signupFilter: "all",
     activeTab: "discover",
     selectedCategory: "all",
@@ -56,7 +87,11 @@ export function createStore(merchants, baseEvents) {
     savedIds: Array.isArray(persisted?.savedIds) ? persisted.savedIds : [],
     alertEnabledIds: Array.isArray(persisted?.alertEnabledIds) ? persisted.alertEnabledIds : [],
     subscriberEmail: typeof persisted?.subscriberEmail === "string" ? persisted.subscriberEmail : "",
-    reservations: Array.isArray(persisted?.reservations) ? persisted.reservations : [],
+    reservations: !persisted?.demoReservationsSeeded
+      ? [...DEFAULT_DEMO_RESERVATIONS, ...(Array.isArray(persisted?.reservations) ? persisted.reservations : [])]
+      : Array.isArray(persisted?.reservations)
+      ? persisted.reservations
+      : [],
     customEvents: Array.isArray(persisted?.customEvents) ? persisted.customEvents : [],
     removedEventIds: Array.isArray(persisted?.removedEventIds) ? persisted.removedEventIds : [],
     merchantAlertOverrides:
@@ -124,9 +159,18 @@ export function createStore(merchants, baseEvents) {
     notify();
   }
 
-  function setActiveHostMerchant(merchantId) {
-    if (!merchants.some((m) => m.id === merchantId)) return;
-    state.activeHostMerchantId = merchantId;
+  function loginMerchant(merchantId) {
+    const cleanId = String(merchantId || "").trim().toUpperCase();
+    const found = merchants.find((m) => m.id.toUpperCase() === cleanId);
+    if (!found) return false;
+    state.loggedInMerchantId = found.id;
+    state.merchantSection = "overview";
+    notify();
+    return true;
+  }
+
+  function logoutMerchant() {
+    state.loggedInMerchantId = null;
     notify();
   }
 
@@ -270,6 +314,15 @@ export function createStore(merchants, baseEvents) {
     const host = merchants.find((m) => m.id === merchantId) || merchants[0];
     const id = `evt-custom-${Date.now()}`;
     const cap = Math.max(1, Number(capacity) || 10);
+    const fullGuide = host.youthHost || "";
+    const shortGuide = fullGuide.includes(")")
+      ? `${fullGuide.split(")")[0]})`
+      : fullGuide.split(" ")[0] || host.name;
+    const fullGuideAr = host.youthHostAr || fullGuide || "";
+    const shortGuideAr = fullGuideAr.includes(")")
+      ? `${fullGuideAr.split(")")[0]})`
+      : fullGuideAr.split(" ")[0] || host.nameAr || host.name;
+
     const newEv = {
       id,
       type: "merchant",
@@ -283,10 +336,10 @@ export function createStore(merchants, baseEvents) {
       locationAr: host.townAr || host.town,
       organizer: host.name,
       organizerAr: host.nameAr || host.name,
-      youthGuide: host.youthHost || "Local Youth Co-Host",
-      youthGuideAr: host.youthHostAr || host.youthHost || "مرافق شبابي محلي",
-      guideBio: host.youthHost || `Hosted directly by ${host.name}.`,
-      guideBioAr: host.youthHostAr || `باستضافة مباشرة من ${host.nameAr || host.name}.`,
+      youthGuide: shortGuide || "Local Youth Co-Host",
+      youthGuideAr: shortGuideAr || "مرافق شبابي محلي",
+      guideBio: fullGuide || `Hosted directly by ${host.name}.`,
+      guideBioAr: fullGuideAr || `باستضافة مباشرة من ${host.nameAr || host.name}.`,
       capacity: cap,
       spotsLeft: cap,
       cost: Math.max(0, Number(cost) || 0),
@@ -329,7 +382,7 @@ export function createStore(merchants, baseEvents) {
   function resetDemo() {
     state.savedIds = [];
     state.alertEnabledIds = [];
-    state.reservations = [];
+    state.reservations = DEFAULT_DEMO_RESERVATIONS.map((r) => ({ ...r }));
     state.customEvents = [];
     state.removedEventIds = [];
     state.merchantAlertOverrides = {};
@@ -347,7 +400,8 @@ export function createStore(merchants, baseEvents) {
     togglePortalMode,
     setPortalMode,
     setMerchantSection,
-    setActiveHostMerchant,
+    loginMerchant,
+    logoutMerchant,
     setSignupFilter,
     setActiveTab,
     setCategory,

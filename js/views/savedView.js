@@ -126,6 +126,7 @@ export function mountSavedView({ container, alertSlot, merchants, events, store,
                   </div>
                   <span class="pill-tag ${statusClass}">${escapeHtml(statusLabel)}</span>
                 </div>
+                ${isPendingDirect ? `<p style="font-size:0.78rem; color:var(--ink-secondary); margin-bottom:8px;">${escapeHtml(tr(lang, "holdWindowNote"))}</p>` : ""}
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
                   ${waUrl ? `<a class="btn-primary" style="min-height:38px; padding:6px 14px; font-size:0.82rem;" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener" data-action="track-wa">${escapeHtml(isPendingDirect ? tr(lang, "payWhatsappBtn") : tr(lang, "whatsappOrganizer"))}</a>` : ""}
                   <button type="button" class="btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem;" data-action="cancel-res" data-event-id="${escapeHtml(ev.id)}">
