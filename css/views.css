@@ -348,6 +348,18 @@
   height: 17px;
 }
 
+.sheet-specialties-list {
+  margin: 0 0 16px;
+  padding-inline-start: 20px;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.sheet-specialties-list li {
+  margin-bottom: 4px;
+}
+
 .reserve-form {
   display: flex;
   flex-direction: column;

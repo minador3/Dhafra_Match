@@ -38,9 +38,9 @@ export function renderMerchantCard(merchant, { isSaved, lang }) {
       : `<button type="button" class="btn-primary" style="flex:1;" data-action="open-merchant" data-merchant-id="${escapeHtml(merchant.id)}">${escapeHtml(tr(lang, "storyBtn"))}</button>`;
 
   return `
-    <article class="woven-card" data-merchant-card="${escapeHtml(merchant.id)}">
+    <article class="woven-card" data-merchant-card="${escapeHtml(merchant.id)}" data-action="open-merchant" data-merchant-id="${escapeHtml(merchant.id)}" style="cursor:pointer;">
       <div class="woven-photo-frame">
-        <div class="woven-photo-inner" data-action="open-merchant" data-merchant-id="${escapeHtml(merchant.id)}" style="cursor:pointer;">
+        <div class="woven-photo-inner">
           <img src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" onerror="this.onerror=null;this.src='${FALLBACK_ART_DATA_URI}'" />
           <button
             type="button"
@@ -60,7 +60,7 @@ export function renderMerchantCard(merchant, { isSaved, lang }) {
           <span class="pill-tag clay">${escapeHtml(town)}</span>
         </div>
 
-        <h2 class="card-title" data-action="open-merchant" data-merchant-id="${escapeHtml(merchant.id)}" style="cursor:pointer;">${escapeHtml(name)}</h2>
+        <h2 class="card-title">${escapeHtml(name)}</h2>
         <p class="card-summary">${escapeHtml(story)}</p>
 
         ${youth ? `<div class="card-youth-note"><strong>${escapeHtml(tr(lang, "youthRole"))}:</strong> ${escapeHtml(youth)}</div>` : ""}

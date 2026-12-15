@@ -124,18 +124,20 @@ export function mountMerchantPage({ slot, merchants, events, store, showToast })
         <div class="merchant-sheet-body">
           <div class="card-badge-row">
             <span class="pill-tag clay">${escapeHtml(town)}</span>
-            <button type="button" class="btn-secondary" style="min-height:36px; padding:4px 14px;" data-action="toggle-save" data-merchant-id="${escapeHtml(merchant.id)}">
-              ${escapeHtml(isSaved ? tr(lang, "savedBtn") : tr(lang, "saveBtn"))}
-            </button>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="icon-action-btn" data-action="share-merchant" data-url="${escapeHtml(standUrl)}" data-title="${escapeHtml(name)}" aria-label="${escapeHtml(tr(lang, "shareBtn"))}">
+                ${shareIconSvg()}
+              </button>
+              <button type="button" class="btn-secondary" style="min-height:36px; padding:4px 14px;" data-action="toggle-save" data-merchant-id="${escapeHtml(merchant.id)}">
+                ${escapeHtml(isSaved ? tr(lang, "savedBtn") : tr(lang, "saveBtn"))}
+              </button>
+            </div>
           </div>
 
-          <div class="merchant-title-row">
-            <h2 style="font-size:1.55rem; margin-bottom:4px;">${escapeHtml(name)}</h2>
-            <button type="button" class="icon-action-btn" data-action="share-merchant" data-url="${escapeHtml(standUrl)}" data-title="${escapeHtml(name)}" aria-label="${escapeHtml(tr(lang, "shareBtn"))}">
-              ${shareIconSvg()}
-            </button>
-          </div>
+          <h2 style="font-size:1.55rem; margin-bottom:4px;">${escapeHtml(name)}</h2>
           <p class="card-meta" style="margin-bottom:14px;">${escapeHtml(schedule)}</p>
+
+          ${youth ? `<div class="card-youth-note" style="margin-bottom:16px;"><strong>${escapeHtml(tr(lang, "youthRole"))}:</strong> ${escapeHtml(youth)}</div>` : ""}
 
           <h3 style="font-size:1.06rem; margin-bottom:6px;">${escapeHtml(tr(lang, "ourStory"))}</h3>
           <p style="font-size:0.94rem; color:var(--ink-secondary); line-height:1.6; margin-bottom:16px;">${escapeHtml(story)}</p>
@@ -143,11 +145,9 @@ export function mountMerchantPage({ slot, merchants, events, store, showToast })
           ${inlinePhoto(photo2, `${name} — ${specialties[0] || ""}`)}
 
           <h3 style="font-size:1.02rem; margin-bottom:8px;">${escapeHtml(tr(lang, "specialties"))}</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
-            ${specialties.map((s) => `<span class="pill-tag sage">${escapeHtml(s)}</span>`).join("")}
-          </div>
-
-          ${youth ? `<div class="card-youth-note"><strong>${escapeHtml(tr(lang, "youthRole"))}:</strong> ${escapeHtml(youth)}</div>` : ""}
+          <ul class="sheet-specialties-list">
+            ${specialties.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ul>
 
           ${inlinePhoto(photo3, `${name} — ${town}`)}
 

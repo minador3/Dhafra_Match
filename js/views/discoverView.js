@@ -81,14 +81,18 @@ export function mountDiscoverView({ container, merchants, store, showToast }) {
       return;
     }
 
-    const openBtn = event.target.closest('[data-action="open-merchant"]');
-    if (openBtn) {
-      store.openMerchantModal(openBtn.dataset.merchantId);
+    if (event.target.closest('[data-action="track-wa"]')) {
+      store.trackWhatsAppClick();
       return;
     }
 
-    if (event.target.closest('[data-action="track-wa"]')) {
-      store.trackWhatsAppClick();
+    if (event.target.closest("a")) {
+      return;
+    }
+
+    const openBtn = event.target.closest('[data-action="open-merchant"]');
+    if (openBtn) {
+      store.openMerchantModal(openBtn.dataset.merchantId);
     }
   });
 
